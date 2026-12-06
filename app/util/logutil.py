@@ -13,3 +13,5 @@ def set_logger_config_globally(timestamp: str) -> None:
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         handlers=[logging.StreamHandler()],
     )
+    # at debug this logs the ffmpeg command line, which holds a songbird token
+    logging.getLogger("discord.player").setLevel(logging.INFO)
