@@ -17,7 +17,12 @@ WORKDIR /pigbot
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
 
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates python3 ffmpeg && \
+# deno is the JavaScript runtime yt-dlp needs for youtube extraction
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip python3 ffmpeg && \
+    curl -fsSL "https://github.com/denoland/deno/releases/latest/download/deno-$(uname -m)-unknown-linux-gnu.zip" -o /tmp/deno.zip && \
+    unzip /tmp/deno.zip -d /usr/local/bin && \
+    rm /tmp/deno.zip && \
+    deno --version && \
     rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /pigbot/.venv /pigbot/.venv

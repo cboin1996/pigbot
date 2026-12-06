@@ -21,7 +21,7 @@ test:
 
 .PHONY: run-local
 run-local:
-	cd $(APP_ROOT) && env $(shell grep -v '^#' $(ENV).env | xargs) uv run python3 main.py --log-level debug
+	cd $(APP_ROOT) && ENV=$(ENV) uv run python3 main.py --log-level debug
 
 .PHONY: build
 build:
@@ -29,7 +29,8 @@ build:
 
 .PHONY: run
 run:
-	docker run --rm --name $(APP_NAME) -v $(PWD)/app/downloads:/pigbot/app/downloads -p 443:8443 --env-file $(ENV).env $(APP_NAME):$(VERSION) --log-level debug
+	mkdir -p app/downloads
+	docker run --rm --name $(APP_NAME) --user $(shell id -u):$(shell id -g) -e HOME=/tmp -v $(PWD)/app/downloads:/pigbot/app/downloads -p 443:8443 --env-file $(ENV).env $(APP_NAME):$(VERSION) --log-level debug
 
 .PHONY: dev
 dev: build run

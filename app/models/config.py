@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List, Optional
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 import os, sys
 
@@ -32,6 +33,10 @@ class PigBotSettings(BaseSettings):
     pigbot_dalle_max_number_of_images: int = 4
     # songbird setting
     pigbot_songbird_enable: bool = True
+    # read-only songbirdapi source for /play search. on when all three are set
+    pigbot_songbirdapi_url: str = ""
+    pigbot_songbirdapi_username: str = ""
+    pigbot_songbirdapi_password: SecretStr = SecretStr("")
 
     class Config:
         config_path = os.path.join(
@@ -39,3 +44,5 @@ class PigBotSettings(BaseSettings):
         )
         env_file = config_path
         env_file_encoding = "utf-8"
+        # validation errors would otherwise print passwords and tokens
+        hide_input_in_errors = True

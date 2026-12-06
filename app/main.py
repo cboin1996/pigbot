@@ -28,7 +28,6 @@ def main():
         bot.add_cog(
             Minecraft(pigbot_config, bot, pigbot_config.pigbot_minecraft_server_ip)
         )
-    logger.info(pigbot_config.pigbot_token)
     if pigbot_config.pigbot_dalle_enable:
         bot.add_cog(
             Dalle(
