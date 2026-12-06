@@ -45,3 +45,33 @@ jobs:
           tags: cboin/pigbot:latest,cboin/pigbot:${{ steps.vars.outputs.TAG }}
           cache-from: type=registry,ref=cboin/pigbot:buildcache
           cache-to: type=registry,ref=cboin/pigbot:buildcache,mode=max
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [docker]
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.KEEBOX_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -4 -p 223 ${{ secrets.KEEBOX_HOST }} >> ~/.ssh/known_hosts
+          cat >> ~/.ssh/config << EOF
+          Host ${{ secrets.KEEBOX_HOST }}
+            HostName ${{ secrets.KEEBOX_HOST }}
+            User ${{ secrets.KEEBOX_USER }}
+            Port 223
+            IdentityFile ~/.ssh/deploy_key
+            AddressFamily inet
+            StrictHostKeyChecking no
+          EOF
+
+      - name: Deploy to keebox
+        run: |
+          ssh ${{ secrets.KEEBOX_HOST }} 'bash -s' << 'ENDSSH'
+            set -e
+            docker system prune -f
+            cd ~/pigbot && docker run -d --env-file dev.env -v /tmp:/app/downloads --pull always cboin/pigbot:latest
+            # todo - health?
+          ENDSSH
